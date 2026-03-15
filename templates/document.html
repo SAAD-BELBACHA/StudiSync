@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} — StudiSync{% endblock %}
+
+{% block content %}
+<div class="doc-page">
+  <nav class="breadcrumb">
+    <a href="/">Browse</a> &rsaquo;
+    <a href="/?university={{ doc.university|urlencode }}">{{ doc.university }}</a> &rsaquo;
+    <a href="/?program={{ doc.program|urlencode }}">{{ doc.program }}</a> &rsaquo;
+    <span>{{ doc.title }}</span>
+  </nav>
+
+  <div class="doc-detail">
+    <div class="doc-detail-header">
+      <span class="badge badge-{{ doc.doc_type }}">{{ doc.doc_type }}</span>
+      <h1>{{ doc.title }}</h1>
+    </div>
+
+    <table class="meta-table">
+      <tr><th>Universität</th><td>{{ doc.university }}</td></tr>
+      <tr><th>Studiengang</th><td>{{ doc.program }}</td></tr>
+      {% if doc.professor %}<tr><th>Professor</th><td>{{ doc.professor }}</td></tr>{% endif %}
+      <tr><th>Semester</th><td>{{ doc.semester }}</td></tr>
+      {% if doc.year %}<tr><th>Jahr</th><td>{{ doc.year }}</td></tr>{% endif %}
+      <tr><th>Dateigröße</th><td>{{ doc.file_size_kb }} KB</td></tr>
+      <tr><th>Hochgeladen</th><td>{{ doc.uploaded_at[:10] }}</td></tr>
+    </table>
+
+    <div class="doc-actions">
+      <button id="upvote-btn" class="btn-upvote" data-doc-id="{{ doc.id }}">
+        ▲ Hilfreich <span id="upvote-count">{{ doc.upvotes }}</span>
+      </button>
+      <a href="/doc/{{ doc.id }}/download" class="btn-primary btn-large">PDF herunterladen</a>
+    </div>
+
+    <p id="vote-msg" class="vote-msg"></p>
+  </div>
+
+  <a href="/" class="back-link">&larr; Zurück zur Übersicht</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/vote.js"></script>
+{% endblock %}

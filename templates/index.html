@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}StudiSync — Altklausuren &amp; Zusammenfassungen{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Finde Altklausuren &amp; Zusammenfassungen</h1>
+  <p class="subtitle">Kostenlos, anonym, open source — für alle Studierenden.</p>
+</section>
+
+<section class="search-section">
+  <form method="GET" action="/" id="search-form">
+    <div class="search-bar">
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="Suche nach Titel, Uni, Fach, Professor…">
+      <button type="submit">Suchen</button>
+    </div>
+
+    <div class="filter-bar">
+      <select name="university" data-filter>
+        <option value="">Alle Universitäten</option>
+        {% for u in universities %}
+          <option value="{{ u }}" {% if filters.university == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="program" data-filter>
+        <option value="">Alle Studiengänge</option>
+        {% for p in programs %}
+          <option value="{{ p }}" {% if filters.program == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="semester" data-filter>
+        <option value="">Alle Semester</option>
+        {% for s in semesters %}
+          <option value="{{ s }}" {% if filters.semester == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="doc_type" data-filter>
+        <option value="">Alle Typen</option>
+        {% for t in doc_types %}
+          <option value="{{ t }}" {% if filters.doc_type == t %}selected{% endif %}>{{ t|capitalize }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="sort" data-filter>
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Neueste</option>
+        <option value="top" {% if filters.sort == 'top' %}selected{% endif %}>Meiste Upvotes</option>
+      </select>
+    </div>
+  </form>
+</section>
+
+<section class="results-section">
+  {% if docs %}
+    <p class="result-count">{{ docs|length }} Dokument{% if docs|length != 1 %}e{% endif %} gefunden</p>
+    <div class="doc-grid">
+      {% for doc in docs %}
+      <article class="doc-card">
+        <div class="doc-card-header">
+          <span class="badge badge-{{ doc.doc_type }}">{{ doc.doc_type }}</span>
+          <span class="upvote-count">▲ {{ doc.upvotes }}</span>
+        </div>
+        <h3><a href="/doc/{{ doc.id }}">{{ doc.title }}</a></h3>
+        <dl class="doc-meta">
+          <dt>Uni</dt><dd>{{ doc.university }}</dd>
+          <dt>Studiengang</dt><dd>{{ doc.program }}</dd>
+          {% if doc.professor %}<dt>Prof.</dt><dd>{{ doc.professor }}</dd>{% endif %}
+          <dt>Semester</dt><dd>{{ doc.semester }}</dd>
+        </dl>
+        <div class="doc-card-footer">
+          <span class="file-size">{{ doc.file_size_kb }} KB</span>
+          <a href="/doc/{{ doc.id }}/download" class="btn-download">Download</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>Keine Dokumente gefunden.</p>
+      <a href="/upload" class="btn-primary">Erstes Dokument hochladen</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/search.js"></script>
+{% endblock %}

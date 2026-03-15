@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dokument hochladen — StudiSync{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <h1>Dokument hochladen</h1>
+  <p class="privacy-note">Wir speichern nur Metadaten. Keine IP-Adressen, keine Accounts, keine Cookies.</p>
+
+  {% if errors %}
+  <ul class="error-list">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <form method="POST" action="/upload" enctype="multipart/form-data" id="upload-form" novalidate>
+    <div class="form-group">
+      <label for="file">PDF-Datei *</label>
+      <input type="file" id="file" name="file" accept=".pdf" required>
+      <span id="file-info" class="file-info"></span>
+    </div>
+
+    <div class="form-group">
+      <label for="title">Titel *</label>
+      <input type="text" id="title" name="title" maxlength="200" required
+             value="{{ form.title if form else '' }}" placeholder="z.B. Analysis 1 Klausur WS 2024">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="doc_type">Typ *</label>
+        <select id="doc_type" name="doc_type" required>
+          {% for t in doc_types %}
+            <option value="{{ t }}" {% if form and form.doc_type == t %}selected{% endif %}>{{ t|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="semester">Semester *</label>
+        <select id="semester" name="semester" required>
+          {% for s in semesters|reverse %}
+            <option value="{{ s }}" {% if form and form.semester == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="year">Jahr</label>
+        <input type="number" id="year" name="year" min="1990" max="2030"
+               value="{{ form.year if form else '' }}" placeholder="2024">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="university">Universität *</label>
+      <input type="text" id="university" name="university" maxlength="200" required
+             value="{{ form.university if form else '' }}" placeholder="z.B. TU München"
+             list="uni-list">
+      <datalist id="uni-list">
+        {% for u in request.args %}{# populated by search.js from page data #}{% endfor %}
+      </datalist>
+    </div>
+
+    <div class="form-group">
+      <label for="program">Studiengang *</label>
+      <input type="text" id="program" name="program" maxlength="200" required
+             value="{{ form.program if form else '' }}" placeholder="z.B. Informatik B.Sc.">
+    </div>
+
+    <div class="form-group">
+      <label for="professor">Professor / Dozent</label>
+      <input type="text" id="professor" name="professor" maxlength="200"
+             value="{{ form.professor if form else '' }}" placeholder="z.B. Prof. Dr. Müller">
+    </div>
+
+    <button type="submit" class="btn-primary btn-large">Hochladen</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/upload.js"></script>
+{% endblock %}
